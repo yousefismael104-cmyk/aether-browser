@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"><title>Impostazioni</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{display:flex;height:100vh;background:#202124;color:#e8eaed;overflow:hidden}
+    aside{width:250px;background:#202124;border-right:1px solid #3c4043;padding:24px 12px;display:flex;flex-direction:column;gap:4px}
+    aside h2{font-size:18px;font-weight:600;padding:0 14px 18px;color:#e8eaed}
+    .nav-btn{text-align:left;background:transparent;border:none;color:#9aa0a6;padding:10px 14px;border-radius:20px;font-size:14px;font-weight:500;cursor:pointer}
+    .nav-btn:hover{background:#292a2d;color:#e8eaed}
+    .nav-btn.active{background:#3c4043;color:#8ab4f8;font-weight:600}
+    main{flex:1;padding:36px 48px;overflow-y:auto;max-width:820px}
+    h3{font-size:16px;font-weight:600;margin-bottom:14px;color:#e8eaed}
+    .card{background:#292a2d;border:1px solid #3c4043;border-radius:10px;margin-bottom:28px;overflow:hidden}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #3c4043;gap:16px}
+    .row:last-child{border-bottom:none}
+    .info strong{display:block;font-size:14px;font-weight:500;color:#e8eaed}
+    .info span{display:block;font-size:12px;color:#9aa0a6;margin-top:3px}
+    select,button.act{background:#35363a;color:#e8eaed;border:1px solid #5f6368;padding:7px 14px;border-radius:6px;font-size:13px;cursor:pointer}
+    button.act:hover{background:#484a4f}
+    button.primary{background:#8ab4f8;color:#202124;border:none;font-weight:600}
+    button.primary:hover{background:#aecbfa}
+    input[type="checkbox"]{width:18px;height:18px;accent-color:#8ab4f8;cursor:pointer}
+    #toast{position:fixed;bottom:20px;right:24px;background:#35363a;color:#8ab4f8;border:1px solid #5f6368;padding:10px 18px;border-radius:8px;font-size:13px;display:none}
+  </style>
+</head>
+<body>
+  <aside>
+    <h2>Impostazioni</h2>
+    <button class="nav-btn active" onclick="sec('perf',this)">Prestazioni & Hardware</button>
+    <button class="nav-btn" onclick="sec('look',this)">Aspetto & Sfondo</button>
+    <button class="nav-btn" onclick="sec('search',this)">Motore di ricerca</button>
+    <button class="nav-btn" onclick="sec('priv',this)">Privacy & Scudo</button>
+  </aside>
+  <main>
+    <div id="perf" class="sec">
+      <h3>Prestazioni e Risorse Hardware</h3>
+      <div class="card">
+        <div class="row">
+          <div class="info"><strong>Profilo Ottimizzazione PC</strong><span>Scegli PC Patata per congelare le schede inattive, disattivare WebGL e ridurre al minimo RAM/CPU.</span></div>
+          <select id="potato" onchange="save()">
+            <option value="0">PC Potente (Accelerazione GPU)</option>
+            <option value="1">PC Patata (Risparmio massimo)</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="info"><strong>Caricamento immagini</strong><span>Disattiva per navigare istantaneamente su connessioni lente o PC datati.</span></div>
+          <input type="checkbox" id="images" checked onchange="save()">
+        </div>
+      </div>
+    </div>
+
+    <div id="look" class="sec">
+      <h3>Aspetto e Nuova Scheda</h3>
+      <div class="card">
+        <div class="row">
+          <div class="info"><strong>Sfondo pagina Nuova Scheda</strong><span>Carica una foto dal tuo computer come sfondo della schermata iniziale.</span></div>
+          <button class="act primary" onclick="location.href='aether://pick-bg'">Scegli foto dal PC...</button>
+        </div>
+        <div class="row">
+          <div class="info"><strong>Ripristina sfondo predefinito</strong><span>Torna allo sfondo scuro standard del browser.</span></div>
+          <button class="act" onclick="location.href='aether://reset-bg'">Ripristina</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="search" class="sec">
+      <h3>Motore di ricerca</h3>
+      <div class="card">
+        <div class="row">
+          <div class="info"><strong>Motore di ricerca nella barra degli indirizzi</strong><span>Usato quando digiti parole chiave nella barra in alto.</span></div>
+          <select id="engine" onchange="save()">
+            <option value="DuckDuckGo">DuckDuckGo</option>
+            <option value="Google">Google</option>
+            <option value="Bing">Bing</option>
+            <option value="Brave Search">Brave Search</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="priv" class="sec">
+      <h3>Privacy e Sicurezza</h3>
+      <div class="card">
+        <div class="row">
+          <div class="info"><strong>Scudo Anti-Tracker e AdBlock</strong><span>Blocca pubblicità e script di tracciamento prima che vengano scaricati.</span></div>
+          <input type="checkbox" id="adblock" checked onchange="save()">
+        </div>
+        <div class="row">
+          <div class="info"><strong>Cancella dati di navigazione</strong><span>Elimina cache, file temporanei e cookie salvati.</span></div>
+          <button class="act" onclick="location.href='aether://clear-data'">Cancella ora</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="toast">Impostazioni salvate</div>
+  <script>
+    function sec(id,btn){
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(id).scrollIntoView({behavior:'smooth'});
+    }
+    function save(){
+      const p = document.getElementById('potato').value;
+      const e = encodeURIComponent(document.getElementById('engine').value);
+      const a = document.getElementById('adblock').checked ? '1' : '0';
+      const i = document.getElementById('images').checked ? '1' : '0';
+      location.href = `aether://save?potato=${p}&engine=${e}&adblock=${a}&images=${i}`;
+      const t = document.getElementById('toast');
+      t.style.display='block'; setTimeout(()=>t.style.display='none', 2000);
+    }
+    const q = new URLSearchParams(location.search);
+    if(q.has('potato')) document.getElementById('potato').value = q.get('potato');
+    if(q.has('engine')) document.getElementById('engine').value = q.get('engine');
+    if(q.has('adblock')) document.getElementById('adblock').checked = q.get('adblock') === '1';
+    if(q.has('images')) document.getElementById('images').checked = q.get('images') === '1';
+  </script>
+</body>
+</html>

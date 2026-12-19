@@ -1,0 +1,26 @@
+name: Compila Aether Windows
+on:
+  workflow_dispatch:
+
+jobs:
+  build-win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installa PyQt6 e PyInstaller
+        run: pip install PyQt6 PyQt6-WebEngine pyinstaller
+      - name: Crea Aether-Windows.exe
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name "Aether-Windows" `
+            --add-data "home.html;." `
+            --add-data "settings.html;." `
+            --add-data "games.html;." `
+            --add-data "icon.svg;." `
+            aether.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aether-Windows
+          path: dist/Aether-Windows.exe

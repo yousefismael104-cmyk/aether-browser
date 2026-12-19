@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"><title>Aether Arcade</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:#121316;color:#e8eaed;display:flex;flex-direction:column;align-items:center;padding:24px 16px;min-height:100vh}
+    .header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+    h1{font-size:20px;font-weight:600;letter-spacing:0.5px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
+    .tab{background:#1e2025;color:#9aa0a6;border:1px solid #2e3138;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:0.15s}
+    .tab:hover{border-color:#5f6368;color:#fff}
+    .tab.active{background:#2b3240;color:#8ab4f8;border-color:#8ab4f8}
+    .panel{display:none;flex-direction:column;align-items:center;gap:14px;background:#18191d;border:1px solid #2a2d34;padding:22px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.4)}
+    .panel.active{display:flex}
+    canvas{background:#0d0e11;border:1px solid #2a2d34;border-radius:6px;display:block}
+    .hud{display:flex;justify-content:space-between;width:100%;font-size:13px;color:#9aa0a6}
+    button.btn{background:#8ab4f8;color:#121316;border:none;padding:8px 18px;border-radius:6px;font-weight:600;cursor:pointer;font-size:13px}
+    button.btn:hover{background:#aecbfa}
+    .grid2048{display:grid;grid-template-columns:repeat(4,70px);gap:8px;background:#0d0e11;padding:10px;border-radius:8px}
+    .cell{width:70px;height:70px;background:#1e2025;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+    .minegrid{display:grid;grid-template-columns:repeat(10,32px);gap:3px;background:#0d0e11;padding:8px;border-radius:8px}
+    .mcell{width:32px;height:32px;background:#252830;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer;user-select:none}
+    .mcell.open{background:#16181d;cursor:default}
+  </style>
+</head>
+<body>
+  <div class="header"><h1>AETHER ARCADE</h1></div>
+  <div class="tabs">
+    <button class="tab active" onclick="show('runner',this)">Runner</button>
+    <button class="tab" onclick="show('snake',this)">Snake</button>
+    <button class="tab" onclick="show('breakout',this)">Breakout</button>
+    <button class="tab" onclick="show('tetris',this)">Tetris</button>
+    <button class="tab" onclick="show('g2048',this)">2048</button>
+    <button class="tab" onclick="show('mines',this)">Campo Minato</button>
+  </div>
+
+  <div id="runner" class="panel active">
+    <div class="hud"><span>SPAZIO o Clic per saltare</span><span id="r-score">Punti: 0</span></div>
+    <canvas id="c-run" width="600" height="180"></canvas>
+    <button class="btn" onclick="startRun()">Riavvia</button>
+  </div>
+
+  <div id="snake" class="panel">
+    <div class="hud"><span>Frecce direzionali</span><span id="s-score">Punti: 0</span></div>
+    <canvas id="c-snk" width="380" height="380"></canvas>
+    <button class="btn" onclick="startSnk()">Riavvia</button>
+  </div>
+
+  <div id="breakout" class="panel">
+    <div class="hud"><span>Muovi il mouse per controllare la barra</span><span id="b-score">Punti: 0</span></div>
+    <canvas id="c-brk" width="480" height="320"></canvas>
+    <button class="btn" onclick="startBrk()">Riavvia</button>
+  </div>
+
+  <div id="tetris" class="panel">
+    <div class="hud"><span>Frecce: muovi/ruota (Su)</span><span id="t-score">Linee: 0</span></div>
+    <canvas id="c-tet" width="240" height="400"></canvas>
+    <button class="btn" onclick="startTet()">Riavvia</button>
+  </div>
+
+  <div id="g2048" class="panel">
+    <div class="hud"><span>Frecce per unire i blocchi</span><span id="g-score">Punti: 0</span></div>
+    <div id="board" class="grid2048"></div>
+    <button class="btn" onclick="start2048()">Nuova Partita</button>
+  </div>
+
+  <div id="mines" class="panel">
+    <div class="hud"><span>Clic sx: scopri • Clic dx: bandiera</span><span id="m-stat">Mine: 12</span></div>
+    <div id="mboard" class="minegrid"></div>
+    <button class="btn" onclick="startMines()">Nuova Griglia</button>
+  </div>
+
+  <script>
+    let mode='runner';
+    function show(id,el){
+      mode=id;
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      el.classList.add('active'); document.getElementById(id).classList.add('active');
+    }
+
+    // 1. RUNNER
+    const cr=document.getElementById('c-run'), ctxR=cr.getContext('2d');
+    let py,vy,obs,rScore,rOver,rLoop;
+    function startRun(){
+      py=130; vy=0; obs=[{x:600,w:20,h:34}]; rScore=0; rOver=false; clearInterval(rLoop);
+      rLoop=setInterval(()=>{
+        if(rOver||mode!=='runner') return;
+        ctxR.clearRect(0,0,600,180); ctxR.fillStyle='#2a2d34'; ctxR.fillRect(0,164,600,2);
+        vy+=1.1; py+=vy; if(py>130){py=130; vy=0;}
+        ctxR.fillStyle='#8ab4f8'; ctxR.fillRect(50,py,24,34);
+        if(Math.random()<0.025 && obs[obs.length-1].x<430) obs.push({x:600,w:18,h:28+Math.random()*16});
+        ctxR.fillStyle='#f28b82';
+        obs.forEach(o=>{ o.x-=6; ctxR.fillRect(o.x,164-o.h,o.w,o.h); if(50<o.x+o.w && 74>o.x && py+34>164-o.h){ rOver=true; ctxR.fillStyle='#fff'; ctxR.fillText('GAME OVER',265,90); } });
+        obs=obs.filter(o=>o.x>-30); rScore++; document.getElementById('r-score').textContent='Punti: '+Math.floor(rScore/5);
+      },20);
+    }
+    cr.onclick=()=>{if(py>=130)vy=-14;};
+
+    // 2. SNAKE
+    const cs=document.getElementById('c-snk'), ctxS=cs.getContext('2d');
+    let snk,dir,food,sScore,sLoop;
+    function startSnk(){
+      snk=[{x:9,y:9}]; dir={x:1,y:0}; food={x:14,y:9}; sScore=0; document.getElementById('s-score').textContent='Punti: 0'; clearInterval(sLoop);
+      sLoop=setInterval(()=>{
+        if(mode!=='snake') return;
+        const h={x:(snk[0].x+dir.x+19)%19,y:(snk[0].y+dir.y+19)%19};
+        if(snk.some(s=>s.x===h.x&&s.y===h.y)) return startSnk();
+        snk.unshift(h);
+        if(h.x===food.x&&h.y===food.y){ sScore+=10; document.getElementById('s-score').textContent='Punti: '+sScore; food={x:Math.floor(Math.random()*19),y:Math.floor(Math.random()*19)}; } else snk.pop();
+        ctxS.clearRect(0,0,380,380); ctxS.fillStyle='#f28b82'; ctxS.fillRect(food.x*20,food.y*20,18,18);
+        ctxS.fillStyle='#81c995'; snk.forEach(s=>ctxS.fillRect(s.x*20,s.y*20,18,18));
+      },105);
+    }
+
+    // 3. BREAKOUT
+    const cb=document.getElementById('c-brk'), ctxB=cb.getContext('2d');
+    let bx,by,bdx,bdy,padX,bricks,bScore,bLoop;
+    function startBrk(){
+      bx=240; by=260; bdx=3; bdy=-3; padX=200; bScore=0; bricks=[];
+      for(let r=0;r<4;r++) for(let c=0;c<7;c++) bricks.push({x:c*65+15,y:r*24+30,alive:true});
+      clearInterval(bLoop);
+      bLoop=setInterval(()=>{
+        if(mode!=='breakout') return;
+        ctxB.clearRect(0,0,480,320);
+        bx+=bdx; by+=bdy;
+        if(bx<6||bx>474) bdx=-bdx; if(by<6) bdy=-bdy;
+        if(by>298 && bx>padX && bx<padX+80) bdy=-Math.abs(bdy);
+        if(by>320) return startBrk();
+        ctxB.fillStyle='#8ab4f8'; ctxB.fillRect(padX,302,80,10);
+        ctxB.beginPath(); ctxB.arc(bx,by,6,0,Math.PI*2); ctxB.fillStyle='#fff'; ctxB.fill();
+        bricks.forEach(k=>{
+          if(!k.alive) return;
+          ctxB.fillStyle='#81c995'; ctxB.fillRect(k.x,k.y,58,16);
+          if(bx>k.x && bx<k.x+58 && by>k.y && by<k.y+16){ k.alive=false; bdy=-bdy; bScore+=10; document.getElementById('b-score').textContent='Punti: '+bScore; }
+        });
+      },16);
+    }
+    cb.onmousemove=e=>{ const r=cb.getBoundingClientRect(); padX=Math.max(0,Math.min(400,e.clientX-r.left-40)); };
+
+    // 4. TETRIS
+    const ct=document.getElementById('c-tet'), ctxT=ct.getContext('2d');
+    const SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]]];
+    let gridT,curT,tx,ty,tLines,tLoop;
+    function newPiece(){ curT=SHAPES[Math.floor(Math.random()*SHAPES.length)]; tx=4; ty=0; if(collide(tx,ty,curT)) startTet(); }
+    function collide(nx,ny,p){
+      for(let r=0;r<p.length;r++) for(let c=0;c<p[r].length;c++)
+        if(p[r][c] && (ny+r>=20 || nx+c<0 || nx+c>=12 || gridT[ny+r][nx+c])) return true;
+      return false;
+    }
+    function startTet(){
+      gridT=Array.from({length:20},()=>Array(12).fill(0)); tLines=0; document.getElementById('t-score').textContent='Linee: 0'; newPiece(); clearInterval(tLoop);
+      tLoop=setInterval(()=>{
+        if(mode!=='tetris') return;
+        if(!collide(tx,ty+1,curT)) ty++;
+        else {
+          curT.forEach((r,ri)=>r.forEach((v,ci)=>{if(v)gridT[ty+ri][tx+ci]=1;}));
+          gridT=gridT.filter(r=>{ if(r.every(v=>v)){tLines++; document.getElementById('t-score').textContent='Linee: '+tLines; return false;} return true; });
+          while(gridT.length<20) gridT.unshift(Array(12).fill(0));
+          newPiece();
+        }
+        drawTet();
+      },350);
+    }
+    function drawTet(){
+      ctxT.clearRect(0,0,240,400); ctxT.fillStyle='#3c4043';
+      gridT.forEach((r,ri)=>r.forEach((v,ci)=>{if(v)ctxT.fillRect(ci*20,ri*20,19,19);}));
+      ctxT.fillStyle='#8ab4f8';
+      curT.forEach((r,ri)=>r.forEach((v,ci)=>{if(v)ctxT.fillRect((tx+ci)*20,(ty+ri)*20,19,19);}));
+    }
+
+    // 5. 2048
+    let b2048=[], gScore=0;
+    function addTile(){ const emp=[]; b2048.forEach((v,i)=>{if(!v)emp.push(i);}); if(emp.length) b2048[emp[Math.floor(Math.random()*emp.length)]]=Math.random()<0.9?2:4; }
+    function draw2048(){
+      const bd=document.getElementById('board'); bd.innerHTML='';
+      b2048.forEach(v=>{ const d=document.createElement('div'); d.className='cell'; d.textContent=v||''; if(v)d.style.background='#2b3240'; bd.appendChild(d); });
+      document.getElementById('g-score').textContent='Punti: '+gScore;
+    }
+function slide(row){ let r=row.filter(v=>v); for(let i=0;i<r.length-1;i++) if(r[i]===r[i+1]){r[i]=2;gScore+=r[i];r[i+1]=0;} r=r.filter(v=>v); while(r.length<4)r.push(0); return r; }
+function move2048(k){
+let old=b2048.join();
+for(let i=0;i<4;i++){
+let r=k<2?[b2048[i4],b2048[i4+1],b2048[i4+2],b2048[i4+3]]:[b2048[i],b2048[i+4],b2048[i+8],b2048[i+12]];
+if(k%2===1)r.reverse(); r=slide(r); if(k%2===1)r.reverse();
+for(let j=0;j<4;j++) if(k<2)b2048[i4+j]=r[j]; else b2048[i+j*4]=r[j];
+}
+if(old!==b2048.join()){addTile();draw2048();}
+}
+function start2048(){ b2048=Array(16).fill(0); gScore=0; addTile(); addTile(); draw2048(); }
+// 6. CAMPO MINATO
+let mGrid=[];
+function startMines(){
+mGrid=Array.from({length:100},()=>({m:false,o:false,f:false,n:0}));
+let placed=0; while(placed<12){ let idx=Math.floor(Math.random()100); if(!mGrid[idx].m){mGrid[idx].m=true;placed++;} }
+for(let i=0;i<100;i++){
+let r=Math.floor(i/10), c=i%10, cnt=0;
+for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+let nr=r+dr,nc=c+dc; if(nr>=0&&nr<10&&nc>=0&&nc<10&&mGrid[nr10+nc].m) cnt++;
+}
+mGrid[i].n=cnt;
+}
+drawMines();
+}
+function drawMines(){
+const mb=document.getElementById('mboard'); mb.innerHTML='';
+mGrid.forEach((c,i)=>{
+const d=document.createElement('div'); d.className='mcell'+(c.o?' open':'');
+d.textContent=c.o?(c.m?'*':(c.n||'')):(c.f?'F':'');
+if(c.o&&c.m) d.style.color='#f28b82';
+d.onclick=()=>{ if(c.f||c.o)return; c.o=true; if(c.m)alert('Boom!'); drawMines(); };
+d.oncontextmenu=e=>{ e.preventDefault(); if(!c.o){c.f=!c.f; drawMines();} };
+mb.appendChild(d);
+});
+}
+window.addEventListener('keydown',e=>{
+if(mode==='runner'&&e.code==='Space'){e.preventDefault();if(py>=130)vy=-14;}
+if(mode==='snake'){
+if(e.key==='ArrowUp'&&dir.y===0)dir={x:0,y:-1}; if(e.key==='ArrowDown'&&dir.y===0)dir={x:0,y:1};
+if(e.key==='ArrowLeft'&&dir.x===0)dir={x:-1,y:0}; if(e.key==='ArrowRight'&&dir.x===0)dir={x:1,y:0};
+}
+if(mode==='tetris'){
+if(e.key==='ArrowLeft'&&!collide(tx-1,ty,curT)){tx--;drawTet();}
+if(e.key==='ArrowRight'&&!collide(tx+1,ty,curT)){tx++;drawTet();}
+if(e.key==='ArrowDown'&&!collide(tx,ty+1,curT)){ty++;drawTet();}
+if(e.key==='ArrowUp'){ const rot=curT[0].map((_,i)=>curT.map(r=>r[i]).reverse()); if(!collide(tx,ty,rot)){curT=rot;drawTet();} }
+}
+if(mode==='g2048'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move2048({ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3}[e.key]);}
+});
+startRun(); startSnk(); startBrk(); startTet(); start2048(); startMines();
+
+
+
