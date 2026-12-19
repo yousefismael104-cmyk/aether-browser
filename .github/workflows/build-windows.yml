@@ -18,7 +18,7 @@ jobs:
             --add-data "home.html;." `
             --add-data "settings.html;." `
             --add-data "games.html;." `
-            --add-data "icon.svg;." `
+            --add-data "icon.svg;." --add-data "wallpaper_night_4k.jpg;." `
             aether.py
       - uses: actions/upload-artifact@v4
         with:

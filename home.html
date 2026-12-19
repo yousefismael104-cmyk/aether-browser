@@ -1,57 +1,61 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8"><title>Nuova scheda</title>
+  <meta charset="UTF-8"><title>Nuova scheda — Aether</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-    body{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#202124 center/cover no-repeat;color:#e8eaed}
-    .main{width:100%;max-width:600px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:24px;position:relative}
-    h1{font-size:34px;font-weight:600;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,0.6)}
-    .search-wrap{width:100%;position:relative}
-    form{display:flex;align-items:center;background:#303134;border:1px solid #5f6368;border-radius:24px;padding:4px 16px}
-    form:focus-within{background:#3c4043;border-color:#8ab4f8}
-    input{flex:1;background:transparent;border:none;color:#e8eaed;font-size:15px;padding:10px 8px;outline:none}
-    #tips{position:absolute;top:48px;left:0;right:0;background:#303134;border:1px solid #5f6368;border-radius:14px;overflow:hidden;display:none;z-index:10}
-    .tip{padding:10px 16px;font-size:14px;cursor:pointer;color:#e8eaed;border-bottom:1px solid #3c4043}
-    .tip:hover{background:#3c4043}
-    .apps{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;width:100%}
-    .app{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#e8eaed;font-size:12px;padding:10px 4px;border-radius:10px;background:rgba(32,33,36,0.55)}
-    .app:hover{background:rgba(255,255,255,0.14)}
-    .app img{width:36px;height:36px;border-radius:10px;background:#303134;padding:4px}
+    body{height:100vh;overflow:hidden;background:#06080f url('wallpaper_night_4k.jpg') center/cover no-repeat;color:#f8fafc;display:flex;flex-direction:column;justify-content:space-between;padding:36px 48px}
+    .shade{position:fixed;inset:0;background:radial-gradient(circle at center,rgba(6,8,15,0.28),rgba(6,8,15,0.78));z-index:0}
+    .top,.center,.foot{position:relative;z-index:1}
+    .top{display:flex;justify-content:space-between;align-items:center}
+    .pill{background:rgba(15,23,42,0.65);backdrop-filter:blur(14px);border:1px solid rgba(148,163,184,0.22);padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;color:#7dd3fc}
+    #clk{font-size:38px;font-weight:300;letter-spacing:-1px;text-shadow:0 2px 12px rgba(0,0,0,0.6)}
+    .center{width:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;gap:22px}
+    h1{font-size:40px;font-weight:700;text-align:center;letter-spacing:-1px;text-shadow:0 4px 20px rgba(0,0,0,0.65)}
+    form{display:flex;align-items:center;background:rgba(15,23,42,0.72);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:6px 10px 6px 20px;box-shadow:0 20px 50px rgba(0,0,0,0.55)}
+    form:focus-within{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,0.25)}
+    input{flex:1;background:transparent;border:none;color:#fff;font-size:16px;padding:10px 0;outline:none}
+    button{background:#38bdf8;color:#06080f;border:none;padding:10px 22px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+    .tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:16px;background:rgba(15,23,42,0.58);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.12);text-decoration:none;color:#f1f5f9;font-size:12px;font-weight:600;transition:0.18s}
+    .tile:hover{transform:translateY(-4px);background:rgba(30,41,59,0.82);border-color:#38bdf8}
+    .ico{width:40px;height:40px;border-radius:12px;background:rgba(56,189,248,0.2);display:flex;align-items:center;justify-content:center;font-weight:800;color:#7dd3fc}
+    .foot{display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;text-shadow:0 1px 6px rgba(0,0,0,0.8)}
   </style>
 </head>
 <body>
-  <div class="main">
+  <div class="shade"></div>
+  <div class="top">
+    <span class="pill">Ghost Shield + Anti-Tracking URL Attivo</span>
+    <div id="clk">00:00</div>
+  </div>
+  <div class="center">
     <h1>Aether</h1>
-    <div class="search-wrap">
-      <form onsubmit="go(event)">
-        <input id="q" placeholder="Cerca sul web o digita un URL" oninput="suggest(this.value)" autofocus autocomplete="off" required>
-      </form>
-      <div id="tips"></div>
-    </div>
-    <div class="apps">
-      <a class="app" href="https://youtube.com"><img src="https://google.com">YouTube</a>
-      <a class="app" href="https://github.com"><img src="https://google.com">GitHub</a>
-      <a class="app" href="https://wikipedia.org"><img src="https://google.com">Wikipedia</a>
-      <a class="app" href="https://reddit.com"><img src="https://google.com">Reddit</a>
-      <a class="app" href="https://twitch.tv"><img src="https://google.com">Twitch</a>
-      <a class="app" href="aether://games"><img src="https://google.com">Giochi</a>
+    <form onsubmit="go(event)">
+      <input id="q" placeholder="Cerca sul web, chiedi a Nova AI o digita URL..." autofocus autocomplete="off" required>
+      <button type="submit">Cerca</button>
+    </form>
+    <div class="grid">
+      <a class="tile" href="https://youtube.com"><div class="ico">YT</div>YouTube</a>
+      <a class="tile" href="https://github.com"><div class="ico">GH</div>GitHub</a>
+      <a class="tile" href="https://wikipedia.org"><div class="ico">W</div>Wikipedia</a>
+      <a class="tile" href="https://reddit.com"><div class="ico">R</div>Reddit</a>
+      <a class="tile" href="aether://games"><div class="ico">🎮</div>Arcade</a>
     </div>
   </div>
+  <div class="foot">
+    <span>Motore Pulito • Zero Telemetria</span>
+    <span>Clicca sull'icona scintilla in alto per aprire Nova AI</span>
+  </div>
   <script>
-    const tips=document.getElementById('tips');
-    function suggest(v){
-      v=v.trim();
-      if(!v){tips.style.display='none';return;}
-      const list=[v, v+' notizie', v+' tutorial', v+' wikipedia', v+' youtube'];
-      tips.innerHTML=list.map(s=>`<div class="tip" onclick="run('${s.replace(/'/g,"")}')">🔍 ${s}</div>`).join('');
-      tips.style.display='block';
-    }
-    function run(v){
+    function tick(){ document.getElementById('clk').textContent=new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}); }
+    setInterval(tick,1000); tick();
+    function go(e){
+      e.preventDefault();
+      const v=document.getElementById('q').value.trim();
       const d='duckduckgo'+'.com';
       location.href=(v.includes('.')&&!v.includes(' '))?(v.startsWith('http')?v:'https://'+v):'https://'+d+'/?q='+encodeURIComponent(v);
     }
-    function go(e){ e.preventDefault(); run(document.getElementById('q').value); }
   </script>
 </body>
 </html>
